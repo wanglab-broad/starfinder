@@ -91,8 +91,9 @@ from pathlib import Path
 Path(os.environ["CALLS"]).write_text(json.dumps(sys.argv[1:]))
 a = sys.argv[1:]
 assert a.pop(0) == "exec"
-# PYTHONDONTWRITEBYTECODE keeps a command that runs outside any container, as it does here, from writing bytecode (W-930).
-env = {"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1"}
+# PYTHONDONTWRITEBYTECODE keeps a command that runs outside any container, as it does here, from writing bytecode (W-930),
+# and GIT_OPTIONAL_LOCKS=0 from taking git's index lock in the checkout (W-932).
+env = {"PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1", "GIT_OPTIONAL_LOCKS": "0"}
 while a[0].startswith("--"):
     option = a.pop(0)
     if option == "--env":

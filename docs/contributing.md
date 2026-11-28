@@ -29,6 +29,18 @@ engines needs the same values in every run. Keep `TMPDIR` on local disk, and kee
 library caches off `HOME` by setting `MPLCONFIGDIR` and `NUMBA_CACHE_DIR` on local
 scratch.
 
+The test session itself keeps two more writes inside its temporary root, so you set
+neither variable for it (W-932). The Snakemake helper of the engine tests
+(`test/workflow_snakemake.py`) sets `XDG_CACHE_HOME` to one folder under `TMPDIR` for the
+Snakemake processes of a pytest process (removed when it exits), because Snakemake writes its source cache under it (`~/.cache` by
+default). The session does not set it for every test, because the weights cache defaults to
+`$XDG_CACHE_HOME/starfinder/weights`, which the learned-detector tests read. A stand-in
+that starts its command with an emptied environment (`env -i`, as the SGE stand-in
+`apptainer` of `test_workflow_nextflow_sge.py` and the UGER one do) passes
+`GIT_OPTIONAL_LOCKS=0` to it, so that the records' `git status` of the checkout takes no
+`index.lock` in `.git`. A new stand-in or replacement environment that can run
+`starfinder` does the same.
+
 The suite's `conftest.py` sets `SOURCE_DATE_EPOCH` to the session's start time when
 it is unset. pytest imports it before pytest-xdist starts its workers, so the workers
 and every process a test starts record one version for a modified checkout, whose

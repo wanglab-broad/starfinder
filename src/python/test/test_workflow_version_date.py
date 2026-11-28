@@ -24,7 +24,7 @@ from . import workflow_fixture as F
 from . import workflow_nextflow as N
 from . import workflow_variants as V
 from .test_core_code_identity import EPOCH
-from .workflow_snakemake import SNAKEFILE, _snakemake
+from .workflow_snakemake import SNAKEFILE, _snakemake, cache_home
 
 pytestmark = [pytest.mark.workflow, pytest.mark.contract, pytest.mark.slow]
 
@@ -106,7 +106,7 @@ def test_every_process_of_a_snakemake_run_sees_one_value(tiny, tmp_path, monkeyp
     name = f"snakemake-{'caller' if caller else 'unset'}"
     config = configuration(tiny, name)
     tools, _, log = stand_ins(tmp_path)
-    env = dict(os.environ, W914_LOG=str(log), PYTHONDONTWRITEBYTECODE="1",
+    env = dict(os.environ, W914_LOG=str(log), PYTHONDONTWRITEBYTECODE="1", XDG_CACHE_HOME=cache_home(),
                PATH=os.pathsep.join([str(tools), str(Path(sys.executable).parent), os.environ.get("PATH", "")]))
     command = [str(_snakemake()), "-s", str(SNAKEFILE), "--directory", str(tmp_path / "snakemake"), "--cores", "1",
                "--nocolor", "--configfile", str(config)]
