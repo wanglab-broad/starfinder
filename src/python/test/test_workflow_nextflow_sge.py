@@ -56,8 +56,10 @@ done
 shift
 for name in $(compgen -e APPTAINERENV_); do pairs+=("${name#APPTAINERENV_}=${!name}"); done
 # As the container starts: nothing of the job script's environment but PATH, the --env pairs and the APPTAINERENV_ ones,
-# and PYTHONDONTWRITEBYTECODE, which keeps the task's own Python from writing bytecode into the checkout (W-930).
-exec env -i PATH="$PATH" PYTHONDONTWRITEBYTECODE=1 "${pairs[@]}" "$@"
+# and PYTHONDONTWRITEBYTECODE, which keeps the task's own Python from writing bytecode into the checkout (W-930), and
+# GIT_OPTIONAL_LOCKS=0, which keeps a git command of the task (the records' revision lookup) from taking git's index
+# lock in the checkout's .git (W-932).
+exec env -i PATH="$PATH" PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0 "${pairs[@]}" "$@"
 '''
 # The task commands of the render that does not stub: the plan and the verification are this checkout's package (the
 # job script clears the environment, PYTHONPATH with it); a task's command writes the record Nextflow copies, holding
